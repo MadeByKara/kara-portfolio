@@ -5,7 +5,7 @@ import Icon from "./Icon";
 // ─────────────────────────────────────────────────────────────────────────────
 // FONTS + THEME TOKENS  (colours are CSS vars → light/dark just swaps them)
 // ─────────────────────────────────────────────────────────────────────────────
-const HEAD = "'Bricolage Grotesque', 'Helvetica Neue', sans-serif";
+const HEAD = "'IBM Plex Sans', 'Helvetica Neue', sans-serif";
 const BODY = "'Hanken Grotesk', 'Helvetica Neue', sans-serif";
 const MONO = "'Space Mono', ui-monospace, monospace"; // labels, codes, figures: the signature voice
 
@@ -775,8 +775,8 @@ function NoiseBackground({ isDark }) {
   // texture, not wallpaper: quiet enough that headlines and 12px labels stay readable
   // dark: screen blend so the wireframe lines show on black. light: inverted + multiply so black pixels sit on paper
   const themed = isDark
-    ? { opacity: 0.45, mixBlendMode: "screen",   filter: "none" }
-    : { opacity: 0.2, mixBlendMode: "multiply", filter: "invert(1)" };
+    ? { opacity: 0.3, mixBlendMode: "screen",   filter: "brightness(0.8)" }
+    : { opacity: 0.34, mixBlendMode: "multiply", filter: "invert(1) contrast(1.4)" };
 
   return (
     <>
@@ -818,7 +818,7 @@ export default function App() {
   return (
     <div className={isDark ? "theme-dark" : "theme-light"} style={{ background: BG, color: INK, minHeight: "100vh", transition: `background-color .4s ${EASE}, color .4s ${EASE}` }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600;700&display=swap');
         @import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap');
         @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap');
         .theme-light { --bg:#e9e7e1; --bg-rgb:233 231 225; --ink:#14140f; --ink-rgb:20 20 15; --paper:#ffffff; --panel:#14140f; }
