@@ -1,20 +1,32 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import ProjectPage from "./ProjectPage";
+import Icon from "./Icon";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // FONTS + THEME TOKENS  (colours are CSS vars → light/dark just swaps them)
 // ─────────────────────────────────────────────────────────────────────────────
-const HEAD = "'Space Grotesk', 'Helvetica Neue', sans-serif";
-const BODY = "'Inter', 'Helvetica Neue', sans-serif";
+const HEAD = "'Bricolage Grotesque', 'Helvetica Neue', sans-serif";
+const BODY = "'Hanken Grotesk', 'Helvetica Neue', sans-serif";
+const MONO = "'Space Mono', ui-monospace, monospace"; // labels, codes, figures: the signature voice
 
 const BG        = "var(--bg)";
 const INK       = "var(--ink)";
-const MUTED     = "rgb(var(--ink-rgb) / 0.42)";
+const SECOND    = "rgb(var(--ink-rgb) / 0.84)";
+const MUTED     = "rgb(var(--ink-rgb) / 0.72)"; // ~6.5:1 on the paper and ink surfaces
 const BORDER    = "rgb(var(--ink-rgb) / 0.1)";
 const PAPER     = "var(--paper)";
 const PANEL     = "var(--panel)";
 const PANEL_INK = "#e8e4de";
-const ink = (a) => `rgb(var(--ink-rgb) / ${a})`;
+const PANEL_MUTED = "rgba(232,228,222,0.72)";
+const PANEL_LINE  = "rgba(232,228,222,0.12)";
+const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+// sentence-case mono label, 12px
+const LBL = { fontFamily: MONO, fontSize: 12, lineHeight: "16px", letterSpacing: 0, textTransform: "none", fontWeight: 400, color: MUTED };
+// one entrance for the hero: short fade and 8px rise, staggered 50ms
+const enter = (ready, d = 0) => ({
+  opacity: ready ? 1 : 0, transform: ready ? "translateY(0)" : "translateY(8px)",
+  transition: `opacity .4s ${EASE} ${d}s, transform .4s ${EASE} ${d}s`,
+});
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PROJECTS  (9 live projects)
@@ -26,11 +38,11 @@ const PROJECTS = [
     desc:"30+ commercial posts and paid ads across multiple brands. Scroll stopping visuals built for conversion and engagement." },
   { id:"02", code:"PPL-0925", title:"Parallels Logo",           cat:"Logo Design",    year:"2025", color:"#c4cce8",
     url:"https://madebykara.com/parallels-logo-variations",
-    img:"/images/parallels/logo-variations-parallels.png",
+    img:"/images/parallels/thumbnail-colour-palette.webp",
     desc:"Full suite of logo variations for Parallels. A mark that works across every scale, surface, and context." },
   { id:"03", code:"PCC-0725", title:"CoinCooker Identity",      cat:"Logo Design",    year:"2025", color:"#e8d4a0",
     url:"https://madebykara.com/coincooker-brand-logo",
-    img:"/images/coincooker/Slide%2016_9%20-%2039.png",
+    img:"/images/coincooker/coincooker-logo-thumbnail.png",
     desc:"Brand mark for a crypto launchpad, bridging financial authority with digital native edge for the BRC2.0 ecosystem." },
   { id:"04", code:"PBC-0525", title:"Brand Craft Profile",      cat:"Brand Identity", year:"2025", color:"#2a2a2a",
     url:"https://madebykara.com/brand-craft-company-profile",
@@ -109,10 +121,10 @@ function CursorLabel() {
   return (
     <div ref={boxRef} aria-hidden style={{
       position: "fixed", top: 0, left: 0, zIndex: 100000, pointerEvents: "none",
-      background: INK, color: "var(--bg)", fontFamily: BODY, fontSize: 10, letterSpacing: ".1em",
-      textTransform: "uppercase", fontWeight: 500, padding: "7px 12px", borderRadius: 100,
+      background: INK, color: "var(--bg)", fontFamily: MONO, fontSize: 12, lineHeight: "16px", letterSpacing: 0,
+      fontWeight: 400, padding: "8px 12px", borderRadius: 8,
       whiteSpace: "nowrap", opacity: 0, transformOrigin: "top left", willChange: "transform, opacity",
-      transition: "opacity .2s ease, scale .2s ease",
+      transition: `opacity .16s ${EASE}, scale .16s ${EASE}`,
     }} />
   );
 }
@@ -133,16 +145,15 @@ function Nav({ page, onNav, isDark, onToggleTheme }) {
         style={{ display: "flex", alignItems: "center", background: "none", border: "none", cursor: "pointer", padding: 0 }}>
         <img src={isDark ? "/images/logo/kara-white-logo.svg" : "/images/logo/kara-black-logo.svg"} alt="KARA" style={{ height: 15, display: "block" }} />
       </button>
-      <nav style={{ display: "flex", alignItems: "center", gap: 26 }}>
+      <nav style={{ display: "flex", alignItems: "center", gap: 24 }}>
         {links.map(([l, p]) => {
           const on = page === p;
           return (
             <button key={p} onClick={() => onNav(p)} data-label={`Go to ${l}`}
-              style={{ fontFamily: BODY, fontSize: 11, letterSpacing: ".14em", textTransform: "uppercase",
-                color: INK, background: "none", border: "none", cursor: "pointer", padding: "2px 0",
-                opacity: on ? 1 : 0.5, borderBottom: on ? `1px solid ${INK}` : "1px solid transparent", transition: "opacity .2s, border-color .2s" }}
-              onMouseEnter={e => { if (!on) e.currentTarget.style.opacity = "0.85"; }}
-              onMouseLeave={e => { if (!on) e.currentTarget.style.opacity = "0.5"; }}>
+              style={{ ...LBL, color: INK, background: "none", border: "none", cursor: "pointer", padding: "4px 0",
+                opacity: on ? 1 : 0.6, borderBottom: on ? `1px solid ${INK}` : "1px solid transparent", transition: `opacity .16s ${EASE}, border-color .16s ${EASE}` }}
+              onMouseEnter={e => { if (!on) e.currentTarget.style.opacity = "0.9"; }}
+              onMouseLeave={e => { if (!on) e.currentTarget.style.opacity = "0.6"; }}>
               {l}
             </button>
           );
@@ -156,9 +167,9 @@ function Nav({ page, onNav, isDark, onToggleTheme }) {
 function ThemeDot({ isDark, onClick }) {
   return (
     <button onClick={onClick} data-label={isDark ? "Light mode" : "Dark mode"} aria-label="Toggle theme"
-      style={{ width: 30, height: 30, borderRadius: "50%", border: `1px solid ${BORDER}`, background: "none",
+      style={{ width: 32, height: 32, borderRadius: "50%", border: `1px solid ${BORDER}`, background: "none",
         cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", padding: 0 }}>
-      <span style={{ width: 13, height: 13, borderRadius: "50%",
+      <span style={{ width: 12, height: 12, borderRadius: "50%",
         background: isDark ? "#e8e4de" : "#14140f",
         boxShadow: isDark ? "inset -4px -2px 0 0 rgba(0,0,0,0)" : "inset -4px -3px 0 0 var(--paper)" }} />
     </button>
@@ -175,7 +186,7 @@ function Hero({ ready, isDark }) {
         display: "block", fontFamily: HEAD, fontWeight: 600,
         fontSize: "clamp(32px,4.4vw,78px)", lineHeight: 1.02, letterSpacing: "-.03em", color: INK,
         transform: ready ? "translateY(0)" : "translateY(110%)",
-        transition: `transform .9s cubic-bezier(.16,1,.3,1) ${delay}s`,
+        transition: `transform .5s ${EASE} ${delay}s`,
       }}>{children}</span>
     </span>
   );
@@ -186,48 +197,38 @@ function Hero({ ready, isDark }) {
       padding: "0 28px", borderBottom: `1px solid ${BORDER}`,
     }}>
       {/* LEFT — big logo, top aligned */}
-      <div style={{ display: "flex", alignItems: "flex-start", paddingTop: 92 }}>
+      <div style={{ display: "flex", alignItems: "flex-start", paddingTop: 96 }}>
         <img src={isDark ? "/images/logo/kara-white-logo.svg" : "/images/logo/kara-black-logo.svg"} alt="KARA"
-          style={{ width: "min(48vw, 700px)", display: "block",
-            opacity: ready ? 1 : 0, transform: ready ? "translateY(0)" : "translateY(14px)",
-            transition: "opacity 1s ease .2s, transform 1s cubic-bezier(.16,1,.3,1) .2s" }} />
+          style={{ width: "min(48vw, 700px)", display: "block", ...enter(ready, 0) }} />
       </div>
 
       {/* RIGHT — text column */}
-      <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", paddingTop: 96, paddingBottom: 44 }}>
-        <p style={{ fontFamily: BODY, fontSize: 14, lineHeight: 1.65, color: ink(0.6), maxWidth: 360,
-          opacity: ready ? 1 : 0, transform: ready ? "translateY(0)" : "translateY(10px)",
-          transition: "opacity .8s ease .3s, transform .8s ease .3s" }}>
+      <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", paddingTop: 96, paddingBottom: 48 }}>
+        <p style={{ fontFamily: BODY, fontSize: 16, lineHeight: 1.5, color: SECOND, maxWidth: 400, ...enter(ready, 0.05) }}>
           Some say a logo is enough. KARA is a brand studio that believes the audience comes first, always.
         </p>
         <div>
-          <div style={{ marginBottom: 34 }}>
-            <Clip delay={0.5}>Be the audience.</Clip>
-            <Clip delay={0.62}>Build the brand.</Clip>
+          <div style={{ marginBottom: 32 }}>
+            <Clip delay={0.1}>Be the audience.</Clip>
+            <Clip delay={0.15}>Build the brand.</Clip>
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 20,
-            opacity: ready ? 1 : 0, transition: "opacity .8s ease 1.1s" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#3a7d44", display: "block",
-                boxShadow: "0 0 0 0 rgba(58,125,68,.5)", animation: "pulse 2.4s infinite" }} />
-              <span style={{ fontFamily: BODY, fontSize: 11, letterSpacing: ".14em", textTransform: "uppercase", color: INK }}>
-                Available for work
-              </span>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 20, ...enter(ready, 0.2) }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#3a7d44", display: "block" }} />
+              <span style={{ ...LBL, color: INK }}>Available for work</span>
             </div>
-            <p style={{ fontFamily: BODY, fontSize: 12, lineHeight: 1.6, color: MUTED, maxWidth: 260 }}>
+            <p style={{ ...LBL, lineHeight: "20px", maxWidth: 264 }}>
               Building brands that say something across FMCG, lifestyle, hospitality and tech.
             </p>
           </div>
         </div>
       </div>
 
-      <div style={{ position: "absolute", top: 30, left: 28, opacity: ready ? 1 : 0, transition: "opacity .7s ease .4s",
-        fontFamily: BODY, fontSize: 10, letterSpacing: ".2em", textTransform: "uppercase", color: MUTED }}>
+      <div style={{ ...LBL, position: "absolute", top: 32, left: 28, ...enter(ready, 0.1) }}>
         Brand &amp; Creative Designer · Dubai
       </div>
-      <div style={{ position: "absolute", top: 30, right: 28, opacity: ready ? 1 : 0, transition: "opacity .7s ease .4s",
-        fontFamily: BODY, fontSize: 10, letterSpacing: ".2em", textTransform: "uppercase", color: MUTED }}>
-        Est. 2023 · Portfolio {String(TOTAL).padStart(2, "0")}
+      <div style={{ ...LBL, position: "absolute", top: 32, right: 28, fontVariantNumeric: "tabular-nums", ...enter(ready, 0.1) }}>
+        {TOTAL} selected projects
       </div>
     </section>
   );
@@ -239,12 +240,12 @@ function Hero({ ready, isDark }) {
 function SectionHead({ label, heading, copy }) {
   return (
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 40, alignItems: "start", marginBottom: 56 }}>
-      <div style={{ fontFamily: BODY, fontSize: 11, letterSpacing: ".2em", textTransform: "uppercase", color: MUTED }}>{label}</div>
+      <div style={LBL}>{label}</div>
       <div>
-        <h2 style={{ fontFamily: HEAD, fontWeight: 500, fontSize: "clamp(26px,3.4vw,46px)", lineHeight: 1.05, letterSpacing: "-.02em", color: INK, marginBottom: copy ? 18 : 0 }}>
+        <h2 style={{ fontFamily: HEAD, fontWeight: 500, fontSize: "clamp(26px,3.4vw,46px)", lineHeight: 1.05, letterSpacing: "-.02em", color: INK, marginBottom: copy ? 16 : 0 }}>
           {heading}
         </h2>
-        {copy && <p style={{ fontFamily: BODY, fontSize: 14, lineHeight: 1.75, color: ink(0.6), maxWidth: 460 }}>{copy}</p>}
+        {copy && <p style={{ fontFamily: BODY, fontSize: 15, lineHeight: 1.6, color: SECOND, maxWidth: 464 }}>{copy}</p>}
       </div>
     </div>
   );
@@ -305,26 +306,26 @@ function WorkSection({ onOpen }) {
   return (
     <section id="work" style={{ padding: "80px 0 40px", background: "transparent" }}>
       <div style={{ padding: "0 28px", display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 20, flexWrap: "wrap" }}>
-        <SectionHead label="(01) Selected Work" heading={`${TOTAL} projects, built to last.`}
-          copy="Click and drag across the work, or use the arrows. Click a project to open it." />
-        <div style={{ display: "flex", gap: 10, paddingBottom: 4 }}>
-          <button onClick={() => nudge(-1)} data-label="Scroll left" style={arrowBtn}>←</button>
-          <button onClick={() => nudge(1)} data-label="Scroll right" style={arrowBtn}>→</button>
+        <SectionHead label="(01) Selected work" heading={`${TOTAL} projects, built to last`}
+          copy="Drag to browse, click to open" />
+        <div style={{ display: "flex", gap: 8, paddingBottom: 4 }}>
+          <button className="btn-ic" onClick={() => nudge(-1)} data-label="Scroll left" aria-label="Scroll left" style={arrowBtn}><Icon name="left" /></button>
+          <button className="btn-ic" onClick={() => nudge(1)} data-label="Scroll right" aria-label="Scroll right" style={arrowBtn}><Icon name="right" /></button>
         </div>
       </div>
       <div style={{ position: "relative" }}>
         <div ref={scrollerRef} onPointerDown={onDown}
-          style={{ display: "flex", gap: "clamp(18px,2.4vw,40px)", overflowX: "auto", padding: "0 28px 8px",
+          style={{ display: "flex", gap: "clamp(16px,2.4vw,40px)", overflowX: "auto", padding: "0 28px 8px",
             cursor: "grab", scrollbarWidth: "none", msOverflowStyle: "none", userSelect: "none",
             WebkitOverflowScrolling: "touch" }}>
           {PROJECTS.map((p, i) => (
             <WorkPanel key={p.id} project={p} onOpen={() => { if (!moved.current) onOpen(i); }} />
           ))}
         </div>
-        <button onClick={leaveSection} data-label="Skip to next section"
-          style={{ position: "absolute", right: 22, top: "50%", transform: "translateY(-50%)", zIndex: 5,
-            width: 46, height: 46, borderRadius: "50%", border: `1px solid ${BORDER}`, background: BG, color: INK,
-            cursor: "pointer", fontSize: 17, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 24px rgb(var(--ink-rgb) / 0.14)" }}>↓</button>
+        <button className="btn-ic" onClick={leaveSection} data-label="Skip to next section" aria-label="Skip to next section"
+          style={{ position: "absolute", right: 24, top: "50%", transform: "translateY(-50%)", zIndex: 5,
+            width: 48, height: 48, borderRadius: "50%", border: `1px solid ${BORDER}`, background: BG, color: INK,
+            cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 24px rgba(0,0,0,0.06)" }}><Icon name="down" /></button>
       </div>
     </section>
   );
@@ -332,7 +333,7 @@ function WorkSection({ onOpen }) {
 
 const arrowBtn = {
   width: 40, height: 40, borderRadius: "50%", border: `1px solid ${BORDER}`, background: "transparent",
-  color: INK, cursor: "pointer", fontSize: 15, display: "flex", alignItems: "center", justifyContent: "center",
+  color: INK, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
 };
 
 function WorkPanel({ project, onOpen }) {
@@ -341,24 +342,24 @@ function WorkPanel({ project, onOpen }) {
     <div onClick={onOpen} data-label={`View · ${project.title}`}
       onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}
       style={{ flexShrink: 0, width: "clamp(320px,44vw,600px)", cursor: "pointer" }}>
-      <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 9", overflow: "hidden", borderRadius: 4, background: project.color }}>
+      <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 9", overflow: "hidden", borderRadius: 12, background: project.color,
+        boxShadow: hov ? `0 0 0 2px ${INK}` : "0 0 0 2px transparent", transition: `box-shadow .16s ${EASE}` }}>
         <img src={project.img} alt={project.title} loading="lazy" draggable={false}
           style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block",
-            pointerEvents: "none", WebkitUserDrag: "none",
-            transform: hov ? "scale(1.04)" : "scale(1)", transition: "transform .8s cubic-bezier(.16,1,.3,1)" }} />
-        <div style={{ position: "absolute", top: 14, left: 16, fontFamily: HEAD, fontWeight: 700, fontSize: 34, color: "rgba(255,255,255,.85)", lineHeight: 1, textShadow: "0 2px 20px rgba(0,0,0,.25)" }}>{project.id}</div>
-        <div style={{ position: "absolute", top: 16, right: 16, fontFamily: BODY, fontSize: 10, letterSpacing: ".16em", textTransform: "uppercase", color: "#fff",
-          border: "1px solid rgba(255,255,255,.5)", padding: "6px 12px", borderRadius: 100, opacity: hov ? 1 : 0, transition: "opacity .25s" }}>Open ↗</div>
+            pointerEvents: "none", WebkitUserDrag: "none" }} />
+        <div style={{ ...LBL, position: "absolute", top: 12, left: 12, background: BG, color: INK, padding: "4px 8px", borderRadius: 6 }}>{project.id}</div>
+        <div style={{ ...LBL, position: "absolute", top: 12, right: 12, background: BG, color: INK, padding: "4px 8px", borderRadius: 6,
+          display: "flex", alignItems: "center", gap: 4, opacity: hov ? 1 : 0, transition: `opacity .16s ${EASE}` }}>Open<Icon name="upright" size={14} /></div>
       </div>
-      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 16, marginTop: 14 }}>
+      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 16, marginTop: 16 }}>
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontFamily: BODY, fontSize: 10, letterSpacing: ".14em", color: MUTED, marginBottom: 4 }}>{project.code}</div>
+          <div style={{ ...LBL, marginBottom: 4 }}>{project.code}</div>
           <div style={{ fontFamily: HEAD, fontWeight: 500, fontSize: "clamp(17px,1.5vw,22px)", color: INK, letterSpacing: "-.01em",
-            borderBottom: hov ? `1px solid ${INK}` : "1px solid transparent", transition: "border-color .2s", display: "inline-block" }}>{project.title}</div>
+            borderBottom: hov ? `1px solid ${INK}` : "1px solid transparent", transition: `border-color .16s ${EASE}`, display: "inline-block" }}>{project.title}</div>
         </div>
         <div style={{ textAlign: "right", flexShrink: 0 }}>
-          <div style={{ fontFamily: BODY, fontSize: 10, letterSpacing: ".14em", textTransform: "uppercase", color: MUTED, marginBottom: 4 }}>{project.cat}</div>
-          <div style={{ fontFamily: BODY, fontSize: 11, color: INK }}>{project.year}</div>
+          <div style={{ ...LBL, marginBottom: 4 }}>{project.cat}</div>
+          <div style={{ ...LBL, color: INK, fontVariantNumeric: "tabular-nums" }}>{project.year}</div>
         </div>
       </div>
     </div>
@@ -464,11 +465,11 @@ function ToolsPlayground({ isDark }) {
         <div key={t.name} ref={el => chipRefs.current[i] = el} onPointerDown={onDown(i)} data-label={t.name}
           style={{ position: "absolute", left: 0, top: 0, width: 84, display: "flex", flexDirection: "column", alignItems: "center", gap: 9,
             cursor: "grab", userSelect: "none", willChange: "transform", zIndex: 1 }}>
-          <div style={{ width: 2 * R, height: 2 * R, borderRadius: 18, background: t.bg, display: "flex", alignItems: "center", justifyContent: "center",
-            fontFamily: HEAD, fontWeight: 700, fontSize: 22, color: t.fg, boxShadow: "0 8px 24px rgba(0,0,0,0.16)", border: t.bg === "#ffffff" ? `1px solid ${BORDER}` : "none" }}>
+          <div style={{ width: 2 * R, height: 2 * R, borderRadius: 16, background: t.bg, display: "flex", alignItems: "center", justifyContent: "center",
+            fontFamily: HEAD, fontWeight: 600, fontSize: 24, color: t.fg, boxShadow: "0 8px 24px rgba(0,0,0,0.06)", border: t.bg === "#ffffff" ? `1px solid ${BORDER}` : "none" }}>
             {t.mono}
           </div>
-          <span style={{ fontFamily: BODY, fontSize: 11, color: INK, whiteSpace: "nowrap" }}>{t.name}</span>
+          <span style={{ ...LBL, color: INK, whiteSpace: "nowrap" }}>{t.name}</span>
         </div>
       ))}
     </div>
@@ -540,16 +541,16 @@ const DISCIPLINES = [
 
 function Capabilities({ isDark }) {
   return (
-    <section id="capabilities" style={{ background: "transparent", padding: "80px 28px 60px", borderTop: `1px solid ${BORDER}` }}>
-      <SectionHead label="(02) What I Do"
-        heading="Everything connects to one system."
+    <section id="capabilities" style={{ background: "transparent", padding: "80px 28px 64px", borderTop: `1px solid ${BORDER}` }}>
+      <SectionHead label="(02) What I do"
+        heading="Everything connects to one system"
         copy="Product, brand and social all pull toward one centre. Sweep your cursor through the field to stir it." />
       <div style={{ position: "relative", width: "100%", height: "min(66vh, 600px)" }}>
         <FlowField isDark={isDark} />
         {DISCIPLINES.map((d) => (
           <div key={d.t} style={{ position: "absolute", left: `${d.x * 100}%`, top: `${d.y * 100}%`, transform: "translate(-50%,-50%)",
             display: "flex", alignItems: "center", gap: 8, pointerEvents: "none" }}>
-            <span style={{ width: 7, height: 7, background: INK, display: "block" }} />
+            <span style={{ width: 8, height: 8, background: INK, display: "block" }} />
             <span style={{ fontFamily: HEAD, fontWeight: 500, fontSize: "clamp(15px,1.5vw,22px)", color: INK, letterSpacing: "-.01em", whiteSpace: "nowrap" }}>{d.t}</span>
           </div>
         ))}
@@ -560,10 +561,10 @@ function Capabilities({ isDark }) {
 
 function ToolsSection({ isDark }) {
   return (
-    <section id="tools" style={{ background: "transparent", padding: "80px 28px 90px", borderTop: `1px solid ${BORDER}` }}>
-      <SectionHead label="Tools I Use"
-        heading="The stack I build with every day."
-        copy="Design, code and AI in one workflow. Grab any tool and toss it around, they bounce off each other." />
+    <section id="tools" style={{ background: "transparent", padding: "80px 28px 96px", borderTop: `1px solid ${BORDER}` }}>
+      <SectionHead label="(03) Tools"
+        heading="The stack I build with every day"
+        copy="Design, code and AI in one workflow. Grab a tool and toss it around. They bounce off each other." />
       <ToolsPlayground isDark={isDark} />
     </section>
   );
@@ -573,32 +574,31 @@ function ToolsSection({ isDark }) {
 // ABOUT
 // ─────────────────────────────────────────────────────────────────────────────
 function About() {
-  const stats = [["2+", "Years freelance"], [String(TOTAL), "Projects"], ["4", "Industries"], ["BA", "MDX Dubai"]];
-  const tags = ["Brand Identity", "Art Direction", "Logo Design", "Social Media", "Rebranding", "Strategy"];
+  // only facts the page itself states: ten projects, four named industries, the degree
+  const stats = [[String(TOTAL), "Projects"], ["4", "Industries"], ["BA", "MDX Dubai"]];
+  const tags = ["Brand identity", "Art direction", "Logo design", "Social media", "Rebranding", "Strategy"];
   return (
-    <section id="about" style={{ background: "transparent", padding: "90px 28px 100px", borderTop: `1px solid ${BORDER}` }}>
-      <SectionHead label="(03) About" heading="I design brands that say something, not just look the part." />
+    <section id="about" style={{ background: "transparent", padding: "96px 28px", borderTop: `1px solid ${BORDER}` }}>
+      <SectionHead label="(04) About" heading="I design brands that say something, not just look the part" />
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 40 }}>
         <div />
         <div>
-          <p style={{ fontFamily: BODY, fontSize: 14, lineHeight: 1.85, color: ink(0.66), marginBottom: 18 }}>
+          <p style={{ fontFamily: BODY, fontSize: 15, lineHeight: 1.7, color: SECOND, marginBottom: 16 }}>
             I'm Karan Sandhu, a freelance brand and creative designer operating out of Dubai. My work spans FMCG, lifestyle, hospitality, and tech.
           </p>
-          <p style={{ fontFamily: BODY, fontSize: 14, lineHeight: 1.85, color: ink(0.66), marginBottom: 36 }}>
+          <p style={{ fontFamily: BODY, fontSize: 15, lineHeight: 1.7, color: SECOND, marginBottom: 32 }}>
             My philosophy: be the audience first, then build the visual language they respond to. No templates, no filler. Work that endures.
           </p>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 1, background: BORDER, marginBottom: 32 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 1, background: BORDER, marginBottom: 32, borderRadius: 12, overflow: "hidden" }}>
             {stats.map(([n, l]) => (
               <div key={l} style={{ background: BG, padding: "20px 16px" }}>
-                <div style={{ fontFamily: HEAD, fontWeight: 600, fontSize: 38, color: INK, lineHeight: 1, letterSpacing: "-.02em" }}>{n}</div>
-                <div style={{ fontFamily: BODY, fontSize: 9, letterSpacing: ".18em", textTransform: "uppercase", color: MUTED, marginTop: 6 }}>{l}</div>
+                <div style={{ fontFamily: HEAD, fontWeight: 500, fontSize: 32, color: INK, lineHeight: 1, letterSpacing: "-.02em", fontVariantNumeric: "tabular-nums" }}>{n}</div>
+                <div style={{ ...LBL, marginTop: 8 }}>{l}</div>
               </div>
             ))}
           </div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-            {tags.map(tg => (
-              <span key={tg} style={{ fontFamily: BODY, fontSize: 10, letterSpacing: ".1em", textTransform: "uppercase", color: ink(0.55), border: `1px solid ${BORDER}`, borderRadius: 100, padding: "7px 14px" }}>{tg}</span>
-            ))}
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 16px" }}>
+            {tags.map(tg => <span key={tg} style={LBL}>{tg}</span>)}
           </div>
         </div>
       </div>
@@ -624,25 +624,25 @@ function ContactFooter({ onNav }) {
     setToast(true); setTimeout(() => setToast(false), 1800);
   };
   const NAV = [["Home", "home"], ["Work", "work"], ["About", "about"]];
-  const socials = [["madebykara.com", "https://madebykara.com"], ["Upwork", "https://upwork.com"], ["Fiverr", "https://fiverr.com"], ["Instagram", "https://instagram.com"], ["LinkedIn", "https://linkedin.com"]];
-  const colHead = { fontFamily: BODY, fontSize: 10, letterSpacing: ".22em", textTransform: "uppercase", color: "rgba(232,228,222,0.4)", marginBottom: 22 };
+  const lblOnDark = { ...LBL, color: PANEL_MUTED };
+  const colHead = { ...lblOnDark, marginBottom: 24 };
 
   return (
-    <section id="contact" style={{ background: PANEL, color: PANEL_INK, padding: "100px 28px 28px", position: "relative", overflow: "hidden" }}>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 40, marginBottom: 90 }}>
-        <div style={{ fontFamily: BODY, fontSize: 11, letterSpacing: ".2em", textTransform: "uppercase", color: "rgba(232,228,222,0.4)" }}>(04) Contact</div>
+    <section id="contact" style={{ background: PANEL, color: PANEL_INK, padding: "96px 28px 32px", position: "relative", overflow: "hidden" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 40, marginBottom: 96 }}>
+        <div style={lblOnDark}>(05) Contact</div>
         <h2 style={{ fontFamily: HEAD, fontWeight: 600, fontSize: "clamp(40px,6vw,92px)", letterSpacing: "-.03em", lineHeight: .98 }}>Let's get to work.</h2>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 40, paddingBottom: 110 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 40, paddingBottom: 112 }}>
         <div>
           <div style={colHead}>Navigation</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
             {NAV.map(([l, p]) => (
               <button key={p} onClick={() => onNav(p)} data-label={`Go to ${l}`}
                 style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", maxWidth: 340,
-                  padding: "12px 0", background: "none", border: "none", borderBottom: "1px solid rgba(232,228,222,0.1)", borderRadius: 0, cursor: "pointer", textAlign: "left",
+                  padding: "12px 0", background: "none", border: "none", borderBottom: `1px solid ${PANEL_LINE}`, borderRadius: 0, cursor: "pointer", textAlign: "left",
                   fontFamily: HEAD, fontWeight: 500, fontSize: "clamp(20px,2.2vw,28px)", color: PANEL_INK, letterSpacing: "-.01em" }}>
-                {l}<span style={{ fontFamily: BODY, fontSize: 12, color: "rgba(232,228,222,0.4)" }}>→</span>
+                {l}<span style={{ color: PANEL_MUTED, display: "flex" }}><Icon name="right" /></span>
               </button>
             ))}
           </div>
@@ -650,38 +650,30 @@ function ContactFooter({ onNav }) {
         <div>
           <div style={colHead}>Contact</div>
           <div style={{ fontFamily: BODY, fontSize: 14, color: PANEL_INK, marginBottom: 2 }}>Karan Sandhu</div>
-          <div style={{ fontFamily: BODY, fontSize: 11, letterSpacing: ".1em", textTransform: "uppercase", color: "rgba(232,228,222,0.4)", marginBottom: 10 }}>Brand &amp; Creative Designer · Dubai, UAE</div>
+          <div style={{ ...lblOnDark, marginBottom: 12 }}>Brand &amp; Creative Designer · Dubai, UAE</div>
           <button onClick={copyEmail} data-label="Copy email"
-            style={{ background: "none", border: "none", cursor: "pointer", padding: 0, color: PANEL_INK, marginBottom: 28,
+            style={{ background: "none", border: "none", cursor: "pointer", padding: 0, color: PANEL_INK,
               fontFamily: HEAD, fontWeight: 500, fontSize: "clamp(20px,2.4vw,32px)", letterSpacing: "-.01em",
-              borderBottom: "1px solid rgba(232,228,222,0.25)", paddingBottom: 2 }}>
+              borderBottom: "1px solid rgba(232,228,222,0.25)", paddingBottom: 4 }}>
             hello@madebykara.com
           </button>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-            {socials.map(([l, h]) => (
-              <a key={l} href={h} target="_blank" rel="noreferrer" data-label={l}
-                style={{ fontFamily: BODY, fontSize: 11, letterSpacing: ".06em", color: "rgba(232,228,222,0.7)", textDecoration: "none",
-                  border: "1px solid rgba(232,228,222,0.18)", borderRadius: 100, padding: "8px 15px" }}>
-                {l} ↗
-              </a>
-            ))}
-          </div>
         </div>
       </div>
       <img src="/images/logo/kara-white-logo.svg" alt="KARA" aria-hidden
-        style={{ display: "block", width: "min(46vw, 620px)", marginLeft: "auto", marginBottom: 28, opacity: 0.92 }} />
-      <div style={{ height: 1, background: "rgba(232,228,222,0.12)" }} />
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "22px 0", flexWrap: "wrap", gap: 12 }}>
-        <div style={{ fontFamily: BODY, fontSize: 10, letterSpacing: ".14em", textTransform: "uppercase", color: "rgba(232,228,222,0.35)" }}>© 2026 Karan Sandhu</div>
-        <div style={{ fontFamily: BODY, fontSize: 10, letterSpacing: ".14em", textTransform: "uppercase", color: "rgba(232,228,222,0.35)" }}>Dubai, UAE</div>
+        style={{ display: "block", width: "min(46vw, 620px)", marginLeft: "auto", marginBottom: 32, opacity: 0.92 }} />
+      <div style={{ height: 1, background: PANEL_LINE }} />
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "24px 0", flexWrap: "wrap", gap: 12 }}>
+        <div style={lblOnDark}>© 2026 Karan Sandhu</div>
+        <div style={lblOnDark}>Dubai, UAE</div>
       </div>
-      <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} data-label="Back to top"
-        style={{ position: "absolute", right: 28, top: 100, width: 44, height: 44, borderRadius: "50%",
-          border: "1px solid rgba(232,228,222,0.25)", background: "none", cursor: "pointer", color: PANEL_INK, fontSize: 16 }}>↑</button>
-      <div style={{ position: "fixed", bottom: 28, left: "50%", transform: `translateX(-50%) translateY(${toast ? 0 : 20}px)`,
-        opacity: toast ? 1 : 0, transition: "opacity .3s ease, transform .3s ease", pointerEvents: "none", zIndex: 99999,
-        background: "#e8e4de", color: "#14140f", fontFamily: BODY, fontSize: 12, letterSpacing: ".08em", padding: "12px 22px", borderRadius: 100 }}>
-        Copied to clipboard!
+      <button className="btn-ic" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} data-label="Back to top" aria-label="Back to top"
+        style={{ position: "absolute", right: 28, top: 96, width: 48, height: 48, borderRadius: "50%",
+          border: "1px solid rgba(232,228,222,0.2)", background: "none", cursor: "pointer", color: PANEL_INK,
+          display: "flex", alignItems: "center", justifyContent: "center" }}><Icon name="up" /></button>
+      <div style={{ position: "fixed", bottom: 28, left: "50%", transform: `translateX(-50%) translateY(${toast ? 0 : 8}px)`,
+        opacity: toast ? 1 : 0, transition: `opacity .2s ${EASE}, transform .2s ${EASE}`, pointerEvents: "none", zIndex: 99999,
+        background: "#e8e4de", color: "#14140f", fontFamily: MONO, fontSize: 12, lineHeight: "16px", padding: "12px 20px", borderRadius: 8 }}>
+        Email copied
       </div>
     </section>
   );
@@ -718,15 +710,81 @@ function HomePage({ ready, isDark, onOpen, onNav }) {
 
 function SiteFooter({ onNav }) {
   return (
-    <footer style={{ padding: "26px 28px", borderTop: `1px solid ${BORDER}`, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 14, background: "transparent" }}>
-      <span style={{ fontFamily: BODY, fontSize: 10, letterSpacing: ".14em", textTransform: "uppercase", color: MUTED }}>© 2026 Karan Sandhu · Dubai</span>
-      <div style={{ display: "flex", gap: 20 }}>
+    <footer style={{ padding: "24px 28px", borderTop: `1px solid ${BORDER}`, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 16, background: "transparent" }}>
+      <span style={LBL}>© 2026 Karan Sandhu · Dubai</span>
+      <div style={{ display: "flex", gap: 24 }}>
         {[["Work", "work"], ["About", "about"], ["Contact", "contact"]].map(([l, p]) => (
           <button key={p} onClick={() => onNav(p)} data-label={`Go to ${l}`}
-            style={{ fontFamily: BODY, fontSize: 10, letterSpacing: ".14em", textTransform: "uppercase", color: MUTED, background: "none", border: "none", cursor: "pointer" }}>{l}</button>
+            style={{ ...LBL, background: "none", border: "none", cursor: "pointer" }}>{l}</button>
         ))}
       </div>
     </footer>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// BACKGROUND NOISE — the pixel-noise loop that runs behind the whole site
+// ─────────────────────────────────────────────────────────────────────────────
+function NoiseBackground({ isDark }) {
+  const canvasRef = useRef(null);
+  const videoRef = useRef(null);
+  const TILES_ACROSS = 2.3; // ~2–2.5 tiles across the viewport, matching the old site's repeat scale
+
+  useEffect(() => {
+    const canvas = canvasRef.current, video = videoRef.current;
+    if (!canvas || !video) return;
+    const ctx = canvas.getContext("2d");
+    const off = document.createElement("canvas");
+    const offCtx = off.getContext("2d");
+    let raf, dpr = 1, tw = 0, th = 0;
+
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      const tileCss = window.innerWidth / TILES_ACROSS; // tile scales with the viewport
+      tw = Math.max(1, Math.round(tileCss * dpr));
+      th = Math.max(1, Math.round(tileCss * 0.5625 * dpr)); // 16:9 tile
+      off.width = tw; off.height = th;
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    let last = -1;
+    const draw = () => {
+      // only repaint when the video actually advanced a frame (25fps), not every 60Hz tick
+      if (video.readyState >= 2 && video.currentTime !== last && !document.hidden) {
+        last = video.currentTime;
+        offCtx.drawImage(video, 0, 0, tw, th);           // shrink full frame into one crisp tile
+        const pattern = ctx.createPattern(off, "repeat"); // repeat it across the viewport
+        if (pattern) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = pattern;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      raf = requestAnimationFrame(draw);
+    };
+    const start = () => { video.play().catch(() => {}); draw(); };
+    if (video.readyState >= 2) start();
+    else video.addEventListener("loadeddata", start, { once: true });
+
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); };
+  }, []);
+
+  // texture, not wallpaper: quiet enough that headlines and 12px labels stay readable
+  // dark: screen blend so the wireframe lines show on black. light: inverted + multiply so black pixels sit on paper
+  const themed = isDark
+    ? { opacity: 0.45, mixBlendMode: "screen",   filter: "none" }
+    : { opacity: 0.2, mixBlendMode: "multiply", filter: "invert(1)" };
+
+  return (
+    <>
+      <video ref={videoRef} src="/video/pixel-noise.mp4" autoPlay muted loop playsInline aria-hidden="true"
+        style={{ position: "fixed", left: -9999, top: 0, width: 2, height: 2, opacity: 0, pointerEvents: "none" }} />
+      <canvas ref={canvasRef} aria-hidden="true"
+        style={{ position: "fixed", inset: 0, width: "100%", height: "100%", zIndex: 0, pointerEvents: "none", transition: `opacity .4s ${EASE}`, ...themed }} />
+    </>
   );
 }
 
@@ -743,7 +801,7 @@ export default function App() {
 
   useEffect(() => { const t = setTimeout(() => setReady(true), 200); return () => clearTimeout(t); }, []);
   useEffect(() => {
-    document.body.style.background = isDark ? "#100f0e" : "#f3f2ee";
+    document.body.style.background = isDark ? "#100f0e" : "#e9e7e1";
     try { localStorage.setItem("kara-theme", isDark ? "dark" : "light"); } catch (e) { /* ignore */ }
   }, [isDark]);
   useEffect(() => { setProjectPage(null); }, [page]);
@@ -758,25 +816,25 @@ export default function App() {
   const detail = projectPage !== null;
 
   return (
-    <div className={isDark ? "theme-dark" : "theme-light"} style={{ background: BG, color: INK, minHeight: "100vh", transition: "background-color .4s ease, color .4s ease" }}>
+    <div className={isDark ? "theme-dark" : "theme-light"} style={{ background: BG, color: INK, minHeight: "100vh", transition: `background-color .4s ${EASE}, color .4s ${EASE}` }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
-        .theme-light { --bg:#f3f2ee; --bg-rgb:243 242 238; --ink:#14140f; --ink-rgb:20 20 15; --paper:#ffffff; --panel:#14140f; }
+        @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap');
+        .theme-light { --bg:#e9e7e1; --bg-rgb:233 231 225; --ink:#14140f; --ink-rgb:20 20 15; --paper:#ffffff; --panel:#14140f; }
         .theme-dark  { --bg:#100f0e; --bg-rgb:16 15 14;   --ink:#f0efe9; --ink-rgb:240 239 233; --paper:#1b1a18; --panel:#000000; }
         html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
         a, button { cursor: pointer; }
         ::selection { background: var(--ink); color: var(--bg); }
         ::-webkit-scrollbar { width: 0; height: 0; }
-        @keyframes pulse {
-          0%   { box-shadow: 0 0 0 0 rgba(58,125,68,.5); }
-          70%  { box-shadow: 0 0 0 8px rgba(58,125,68,0); }
-          100% { box-shadow: 0 0 0 0 rgba(58,125,68,0); }
-        }
+        :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+        .btn-ic { transition: background-color .16s ${EASE}; }
+        .btn-ic:hover { background-color: rgb(var(--ink-rgb) / 0.06) !important; }
         @keyframes pageIn { from { opacity: 0; } to { opacity: 1; } }
       `}</style>
 
       <CursorLabel />
+      <NoiseBackground isDark={isDark} />
 
       <div style={{ position: "relative", zIndex: 1 }}>
         {detail ? (
@@ -785,7 +843,7 @@ export default function App() {
           <>
             <Nav page={page} onNav={navigate} isDark={isDark} onToggleTheme={toggleTheme} />
             <main style={{ paddingTop: 56, minHeight: "calc(100vh - 130px)" }}>
-              <div key={page} style={{ animation: "pageIn .55s cubic-bezier(.16,1,.3,1)" }}>
+              <div key={page} style={{ animation: `pageIn .4s ${EASE}` }}>
                 {page === "work" ? <WorkSection onOpen={openProject} />
                   : page === "about" ? <About />
                   : page === "contact" ? <ContactFooter onNav={navigate} />

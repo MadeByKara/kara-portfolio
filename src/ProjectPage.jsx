@@ -3,17 +3,21 @@
 // Then follow the instructions at the bottom to wire it into App.jsx
 
 import { useState, useEffect, useRef } from "react";
+import Icon from "./Icon";
 
 // ── theme tokens (inherit CSS vars set on the App root so dark mode follows) ──
 const BG    = "var(--bg)";
 const INK   = "var(--ink)";
-const MUTED = "rgb(var(--ink-rgb) / 0.42)";
+const SECOND= "rgb(var(--ink-rgb) / 0.84)";
+const MUTED = "rgb(var(--ink-rgb) / 0.72)";
 const BORDER= "rgb(var(--ink-rgb) / 0.1)";
 const PAPER = "var(--paper)";
 const RAIL  = 220;
 const NAV_H = 64;
-const F_SERIF="'Space Grotesk','Helvetica Neue',sans-serif";
-const F_SANS ="'Inter','Helvetica Neue',sans-serif";
+const F_SERIF="'Bricolage Grotesque','Helvetica Neue',sans-serif";
+const F_SANS ="'Hanken Grotesk','Helvetica Neue',sans-serif";
+const F_MONO ="'Space Mono',ui-monospace,monospace";
+const EASE  = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 // ── PROJECT IMAGES ────────────────────────────────────────────────────────────
 // Each project gets an array of images.
@@ -263,7 +267,8 @@ export default function ProjectPage({ project, onBack, onNext, onPrev, totalProj
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [project.id]);
 
-  const lbl = { fontFamily: F_SANS, fontWeight: 500, fontSize: 10, letterSpacing: ".18em", textTransform: "uppercase" };
+  const lbl = { fontFamily: F_MONO, fontWeight: 400, fontSize: 12, lineHeight: "16px", letterSpacing: 0 };
+  const row = { display: "flex", alignItems: "center", gap: 8 };
   const meta = [["Client", CLIENT[project.id] || project.title], ["Year", project.year], ["Discipline", project.cat], ["Frames", `${images.length}`]];
 
   return (
@@ -275,13 +280,13 @@ export default function ProjectPage({ project, onBack, onNext, onPrev, totalProj
         borderBottom: `1px solid ${BORDER}`, background: "rgb(var(--bg-rgb) / 0.82)", backdropFilter: "blur(12px)",
       }}>
         <button onClick={onBack} data-label="All work"
-          style={{ ...lbl, color: INK, background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 10 }}>
-          <span style={{ fontSize: 14 }}>←</span> All Work
+          style={{ ...lbl, ...row, color: INK, background: "none", border: "none", cursor: "pointer" }}>
+          <Icon name="left" /> All work
         </button>
-        <span style={{ ...lbl, color: MUTED }}>{project.id} / {String(totalProjects).padStart(2, "0")} · {project.cat}</span>
-        <div style={{ display: "flex", gap: 20 }}>
-          <button onClick={onPrev} data-label="Previous project" style={{ ...lbl, color: MUTED, background: "none", border: "none", cursor: "pointer", transition: "color .2s" }} onMouseEnter={e => e.currentTarget.style.color = INK} onMouseLeave={e => e.currentTarget.style.color = MUTED}>Prev</button>
-          <button onClick={onNext} data-label="Next project" style={{ ...lbl, color: INK, background: "none", border: "none", cursor: "pointer" }}>Next →</button>
+        <span style={{ ...lbl, color: MUTED, fontVariantNumeric: "tabular-nums" }}>{project.id} / {String(totalProjects).padStart(2, "0")} · {project.cat}</span>
+        <div style={{ display: "flex", gap: 24 }}>
+          <button onClick={onPrev} data-label="Previous project" style={{ ...lbl, color: MUTED, background: "none", border: "none", cursor: "pointer", transition: `color .16s ${EASE}` }} onMouseEnter={e => e.currentTarget.style.color = INK} onMouseLeave={e => e.currentTarget.style.color = MUTED}>Previous</button>
+          <button onClick={onNext} data-label="Next project" style={{ ...lbl, ...row, color: INK, background: "none", border: "none", cursor: "pointer" }}>Next <Icon name="right" /></button>
         </div>
       </div>
 
@@ -290,24 +295,24 @@ export default function ProjectPage({ project, onBack, onNext, onPrev, totalProj
           {/* LEFT — sticky info rail */}
           <aside style={{ position: "sticky", top: 56, alignSelf: "start", borderRight: `1px solid ${BORDER}`,
             padding: "56px 28px 40px", minHeight: "calc(100vh - 56px)" }}>
-            <div style={{ ...lbl, fontSize: 10, color: MUTED, marginBottom: 20 }}>{project.code}</div>
-            <h1 style={{ fontFamily: F_SERIF, fontWeight: 600, fontSize: "clamp(28px,2.6vw,44px)", lineHeight: 1.03, letterSpacing: "-.02em", color: INK, marginBottom: 22 }}>
+            <div style={{ ...lbl, color: MUTED, marginBottom: 20 }}>{project.code}</div>
+            <h1 style={{ fontFamily: F_SERIF, fontWeight: 600, fontSize: "clamp(28px,2.6vw,44px)", lineHeight: 1.03, letterSpacing: "-.02em", color: INK, marginBottom: 24 }}>
               {project.title}
             </h1>
-            <p style={{ fontFamily: F_SANS, fontSize: 13.5, lineHeight: 1.8, color: "rgb(var(--ink-rgb) / 0.62)", marginBottom: 30 }}>
+            <p style={{ fontFamily: F_SANS, fontSize: 14, lineHeight: 1.7, color: SECOND, marginBottom: 32 }}>
               {project.desc}
             </p>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "18px 12px", marginBottom: 30, borderTop: `1px solid ${BORDER}`, paddingTop: 24 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px 12px", marginBottom: 32, borderTop: `1px solid ${BORDER}`, paddingTop: 24 }}>
               {meta.map(([k, v]) => (
                 <div key={k}>
-                  <div style={{ ...lbl, fontSize: 9, color: MUTED, marginBottom: 5 }}>{k}</div>
-                  <div style={{ fontFamily: F_SANS, fontSize: 13, color: INK }}>{v}</div>
+                  <div style={{ ...lbl, color: MUTED, marginBottom: 4 }}>{k}</div>
+                  <div style={{ fontFamily: F_SANS, fontSize: 14, color: INK }}>{v}</div>
                 </div>
               ))}
             </div>
             <a href={project.url} target="_blank" rel="noreferrer" data-label="Open live site"
-              style={{ ...lbl, fontSize: 10, color: INK, textDecoration: "none", borderBottom: `1px solid ${INK}`, paddingBottom: 2 }}>
-              View on Site ↗
+              style={{ ...lbl, ...row, display: "inline-flex", color: INK, textDecoration: "none", borderBottom: `1px solid ${INK}`, paddingBottom: 4 }}>
+              View on site <Icon name="upright" size={14} />
             </a>
           </aside>
 
@@ -323,20 +328,21 @@ export default function ProjectPage({ project, onBack, onNext, onPrev, totalProj
         <div style={{ borderTop: `1px solid ${BORDER}`, padding: "64px 28px 88px",
           display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 24 }}>
           <div>
-            <div style={{ ...lbl, fontSize: 10, color: MUTED, marginBottom: 14 }}>Next Project</div>
+            <div style={{ ...lbl, color: MUTED, marginBottom: 16 }}>Next project</div>
             <button onClick={onNext} data-label="Next project"
               style={{ fontFamily: F_SERIF, fontWeight: 600, fontSize: "clamp(30px,4.4vw,64px)", letterSpacing: "-.02em",
-                color: INK, background: "none", border: "none", cursor: "pointer", lineHeight: 1, padding: 0, transition: "opacity .2s" }}
-              onMouseEnter={e => e.currentTarget.style.opacity = ".55"} onMouseLeave={e => e.currentTarget.style.opacity = "1"}>
-              Continue →
+                color: INK, background: "none", border: "none", cursor: "pointer", lineHeight: 1, padding: 0, display: "flex", alignItems: "center", gap: 16,
+                transition: `opacity .16s ${EASE}` }}
+              onMouseEnter={e => e.currentTarget.style.opacity = ".6"} onMouseLeave={e => e.currentTarget.style.opacity = "1"}>
+              Continue <Icon name="right" size={40} />
             </button>
           </div>
           <button onClick={onBack} data-label="All work"
-            style={{ fontFamily: F_SANS, fontSize: 10, letterSpacing: ".16em", textTransform: "uppercase",
-              color: MUTED, background: "none", border: `1px solid ${BORDER}`, padding: "12px 22px", cursor: "pointer", transition: "all .2s" }}
+            style={{ ...lbl, ...row, color: MUTED, background: "none", border: `1px solid ${BORDER}`, borderRadius: 8, padding: "12px 24px", cursor: "pointer",
+              transition: `color .16s ${EASE}, border-color .16s ${EASE}` }}
             onMouseEnter={e => { e.currentTarget.style.borderColor = INK; e.currentTarget.style.color = INK; }}
             onMouseLeave={e => { e.currentTarget.style.borderColor = BORDER; e.currentTarget.style.color = MUTED; }}>
-            ← Back to all work
+            <Icon name="left" /> Back to all work
           </button>
         </div>
       </main>
@@ -365,10 +371,10 @@ function ProjectImage({ src, idx }) {
         width: "100%",
         maxWidth: 880,
         overflow: "hidden",
-        borderRadius: 4,
+        borderRadius: 12,
         opacity: vis ? 1 : 0,
-        transform: vis ? "translateY(0)" : "translateY(14px)",
-        transition: "opacity .7s ease, transform .7s cubic-bezier(.16,1,.3,1)",
+        transform: vis ? "translateY(0)" : "translateY(8px)",
+        transition: `opacity .4s ${EASE}, transform .4s ${EASE}`,
       }}
     >
       <img
