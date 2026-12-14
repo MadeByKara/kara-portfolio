@@ -191,19 +191,19 @@ function Hero({ ready, isDark }) {
     </span>
   );
   return (
-    <section id="top" style={{
+    <section id="top" className="hero" style={{
       height: "calc(100vh - 56px)", minHeight: 600, background: "transparent", position: "relative",
       display: "grid", gridTemplateColumns: "1fr 1fr", gridTemplateRows: "100%", gap: 40,
       padding: "0 28px", borderBottom: `1px solid ${BORDER}`,
     }}>
       {/* LEFT — big logo, top aligned */}
-      <div style={{ display: "flex", alignItems: "flex-start", paddingTop: 96 }}>
-        <img src={isDark ? "/images/logo/kara-white-logo.svg" : "/images/logo/kara-black-logo.svg"} alt="KARA"
+      <div className="hero-left" style={{ display: "flex", alignItems: "flex-start", paddingTop: 96 }}>
+        <img className="hero-logo" src={isDark ? "/images/logo/kara-white-logo.svg" : "/images/logo/kara-black-logo.svg"} alt="KARA"
           style={{ width: "min(48vw, 700px)", display: "block", ...enter(ready, 0) }} />
       </div>
 
       {/* RIGHT — text column */}
-      <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", paddingTop: 96, paddingBottom: 48 }}>
+      <div className="hero-right" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", paddingTop: 96, paddingBottom: 48 }}>
         <p style={{ fontFamily: BODY, fontSize: 16, lineHeight: 1.5, color: SECOND, maxWidth: 400, ...enter(ready, 0.05) }}>
           Some say a logo is enough. KARA is a brand studio that believes the audience comes first, always.
         </p>
@@ -224,10 +224,10 @@ function Hero({ ready, isDark }) {
         </div>
       </div>
 
-      <div style={{ ...LBL, position: "absolute", top: 32, left: 28, ...enter(ready, 0.1) }}>
+      <div className="hero-lbl-l" style={{ ...LBL, position: "absolute", top: 32, left: 28, ...enter(ready, 0.1) }}>
         Brand &amp; Creative Designer · Dubai
       </div>
-      <div style={{ ...LBL, position: "absolute", top: 32, right: 28, fontVariantNumeric: "tabular-nums", ...enter(ready, 0.1) }}>
+      <div className="hero-lbl-r" style={{ ...LBL, position: "absolute", top: 32, right: 28, fontVariantNumeric: "tabular-nums", ...enter(ready, 0.1) }}>
         {TOTAL} selected projects
       </div>
     </section>
@@ -794,7 +794,7 @@ function NoiseBackground({ isDark }) {
 export default function App() {
   const [ready, setReady] = useState(false);
   const [isDark, setIsDark] = useState(() => {
-    try { return localStorage.getItem("kara-theme") === "dark"; } catch { return false; }
+    try { return localStorage.getItem("kara-theme-v2") !== "light"; } catch { return true; }
   });
   const [page, go] = usePage();
   const [projectPage, setProjectPage] = useState(null);
@@ -802,7 +802,7 @@ export default function App() {
   useEffect(() => { const t = setTimeout(() => setReady(true), 200); return () => clearTimeout(t); }, []);
   useEffect(() => {
     document.body.style.background = isDark ? "#100f0e" : "#e9e7e1";
-    try { localStorage.setItem("kara-theme", isDark ? "dark" : "light"); } catch (e) { /* ignore */ }
+    try { localStorage.setItem("kara-theme-v2", isDark ? "dark" : "light"); } catch (e) { /* ignore */ }
   }, [isDark]);
   useEffect(() => { setProjectPage(null); }, [page]);
 
@@ -831,6 +831,15 @@ export default function App() {
         .btn-ic { transition: background-color .16s ${EASE}; }
         .btn-ic:hover { background-color: rgb(var(--ink-rgb) / 0.06) !important; }
         @keyframes pageIn { from { opacity: 0; } to { opacity: 1; } }
+        html, body { overflow-x: clip; }
+        @media (max-width: 700px) {
+          .hero { grid-template-columns: 1fr !important; grid-template-rows: auto !important; height: auto !important; min-height: calc(100svh - 56px) !important; padding: 0 20px !important; gap: 0 !important; }
+          .hero-left { padding-top: 96px !important; }
+          .hero-logo { width: 100% !important; }
+          .hero-right { padding-top: 40px !important; padding-bottom: 40px !important; gap: 48px; }
+          .hero-lbl-l { top: 24px !important; left: 20px !important; }
+          .hero-lbl-r { top: 44px !important; left: 20px !important; right: auto !important; }
+        }
       `}</style>
 
       <CursorLabel />
